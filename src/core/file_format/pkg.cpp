@@ -324,7 +324,7 @@ bool PKG::Extract(const std::filesystem::path& filepath, const std::filesystem::
             occupied_blocks += 1;
 
         if (i >= 1 && i <= occupied_blocks) { // Get all iNodes, gives type, file size and location.
-            for (int p = 0; p < 0x10000; p += 0xA8) {
+            for (int p = 0; p + sizeof(Inode) < 0x10000; p += 0xA8) {
                 Inode node;
                 std::memcpy(&node, &decompressedData[p], sizeof(node));
                 if (node.Mode == 0) {
@@ -342,7 +342,7 @@ bool PKG::Extract(const std::filesystem::path& filepath, const std::filesystem::
         }
 
         if (uroot_reached) {
-            for (int i = 0; i < 0x10000; i += ent_size) {
+            for (int i = 0; i + sizeof(Dirent) < 0x10000; i += ent_size) {
                 Dirent dirent;
                 std::memcpy(&dirent, &decompressedData[i], sizeof(dirent));
                 ent_size = dirent.entsize;
@@ -376,7 +376,7 @@ bool PKG::Extract(const std::filesystem::path& filepath, const std::filesystem::
         // Get folder and file names.
         bool end_reached = false;
         if (dinode_reached) {
-            for (int j = 0; j < 0x10000; j += ent_size) { // Skip the first parent and child.
+            for (int j = 0; j + sizeof(Dirent) < 0x10000; j += ent_size) { // Skip the first parent and child.
                 Dirent dirent;
                 std::memcpy(&dirent, &decompressedData[j], sizeof(dirent));
 
